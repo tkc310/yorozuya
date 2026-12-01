@@ -1,6 +1,6 @@
 import { cleanup } from "@testing-library/react";
 import { composeStories } from "@storybook/react-vite";
-import { afterEach, describe, test } from "vitest";
+import { afterEach, describe, test } from "vite-plus/test";
 import * as breadcrumbStories from "./ui/Breadcrumb/index.stories";
 import * as buttonStories from "./ui/Button/index.stories";
 import * as checkboxStories from "./ui/Checkbox/index.stories";

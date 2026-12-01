@@ -16,3 +16,4 @@ data/yorozuya.db
 .DS_Store
 # 手元の見本 PDF や個人の経歴を置く場所。追跡しない（架空のダミーは fixtures/ に置く）。
 sample/
+.vitest/

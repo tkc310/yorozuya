@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { buildXlsx, columnName, crc32, workbookFiles, zipStored } from "./xlsx.service";
 
 // 無圧縮 ZIP をたどって、名前と中身の組を取り出す。

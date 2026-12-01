@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { DEFAULT_SETTINGS } from "@/src/shared/features/work-report/report.schema";
 import { buildMonth, emptyEntry } from "@/src/shared/features/work-report/report.service";
 import { dayLabel, exportFileName, monthSheet } from "./report-sheet.service";
