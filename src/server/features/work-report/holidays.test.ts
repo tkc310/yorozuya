@@ -1,5 +1,5 @@
 import { ok } from "neverthrow";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { HolidayFeed } from "@/src/shared/features/work-report/holiday.schema";
 import { monthHolidays, refreshHolidaysIfNeeded } from "./holidays";
 import type { HolidayCoverage, WorkReportRepository } from "./repository";

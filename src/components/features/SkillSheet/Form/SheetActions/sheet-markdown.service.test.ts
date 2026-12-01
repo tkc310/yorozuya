@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { SheetInput } from "@/src/shared/features/skill-sheet/sheet.schema";
 import { createFixtureSheet, present } from "@/src/shared/features/skill-sheet/skill.service";
 import { sheetMarkdown } from "./sheet-markdown.service";

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { daysInMonth, holidayName, holidaysOf, weekdayOf } from "./holiday.service";
 
 // 内閣府「国民の祝日について」で公表された日付と突き合わせる。
