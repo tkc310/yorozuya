@@ -57,10 +57,13 @@ await page.screenshot({ path: `${evidence}/skill-sheet.png`, fullPage: true });
 await page.goto("http://127.0.0.1:46280/work-report");
 const january = page.getByRole("tab", { name: "1月", exact: true });
 // 画面が操作を受け付けるまでタブが切り替わらないので、切り替わるまで押し直す。
-for (let i = 0; i < 20 && (await january.getAttribute("aria-selected")) !== "true"; i++) {
-  await january.click();
-  await page.waitForTimeout(250);
-}
+const openJanuary = async () => {
+  for (let i = 0; i < 20 && (await january.getAttribute("aria-selected")) !== "true"; i++) {
+    await january.click();
+    await page.waitForTimeout(250);
+  }
+};
+await openJanuary();
 const start = page.getByRole("textbox", { name: "1月5日の開始", exact: true });
 await start.fill("930");
 await page.getByRole("textbox", { name: "1月5日の終了", exact: true }).fill("18:30");
@@ -68,6 +71,8 @@ await page.getByRole("textbox", { name: "1月5日の休憩（分）", exact: tru
 await page.getByRole("textbox", { name: "1月5日の作業内容", exact: true }).click();
 // ここで start は「9:30」になる。読み込み直しても残る。
 await page.reload();
+// 読み込み直すと今月に戻るので、1月を開き直す。
+await openJanuary();
 
 const [xlsx] = await Promise.all([
   page.waitForEvent("download"),

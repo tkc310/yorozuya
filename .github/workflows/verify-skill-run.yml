@@ -46,7 +46,7 @@ jobs:
         run: |
           cd "$EVIDENCE"
           head -c 5 skill-sheet.pdf; echo
-          echo "pages: $(grep -a -c '/Type /Page[^s]' skill-sheet.pdf)"
+          echo "pages: $(grep -a -c "/Type */Page\\b" skill-sheet.pdf)"
           grep -a -o 'MediaBox \[[^]]*\]' skill-sheet.pdf | sort | uniq -c
           node -e 'const j=JSON.parse(require("fs").readFileSync("skill-sheet.json","utf8")); console.log("json keys:", Object.keys(j).join(","))'
           head -5 skill-sheet.md
