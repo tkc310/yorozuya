@@ -1,0 +1,59 @@
+name: Verify skill run (temporary)
+
+# verify-yorozuya スキルを一度だけ手順どおりに動かす使い捨てのワークフロー。確かめたらブランチごと消す。
+on:
+  push:
+    branches: [verify/skill-run]
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Doctor (46280 が空いているか)
+        run: |
+          if lsof -nP -iTCP:46280 -sTCP:LISTEN; then echo "46280 is in use"; exit 1; fi
+      - name: Launch, drive, clean up (SKILL.md の手順どおり)
+        run: |
+          set -x
+          WT=../yorozuya-verify
+          EVIDENCE=$RUNNER_TEMP/yorozuya-verify-$(date +%Y%m%d-%H%M%S)
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          git worktree add --detach "$WT" HEAD
+          mkdir -p "$EVIDENCE"
+          cd "$WT"
+          make install
+          make browsers
+          make dev > "$EVIDENCE/dev.log" 2>&1 &
+          echo $! > "$EVIDENCE/dev.pid"
+          for i in $(seq 1 90); do curl -fsS -o /dev/null http://127.0.0.1:46280/ && break; sleep 2; done
+          mkdir -p .verify
+          cp "$GITHUB_WORKSPACE/.verify-run/drive.mjs" .verify/drive.mjs
+          status=0
+          node .verify/drive.mjs "$EVIDENCE" || status=$?
+          kill "$(cat "$EVIDENCE/dev.pid")" || true
+          cd -
+          git worktree remove --force "$WT"
+          ls -la "$EVIDENCE"
+          exit $status
+      - name: Check downloaded files
+        if: always()
+        run: |
+          cd "$EVIDENCE"
+          head -c 5 skill-sheet.pdf; echo
+          echo "pages: $(grep -a -c '/Type /Page[^s]' skill-sheet.pdf)"
+          grep -a -o 'MediaBox \[[^]]*\]' skill-sheet.pdf | sort | uniq -c
+          node -e 'const j=JSON.parse(require("fs").readFileSync("skill-sheet.json","utf8")); console.log("json keys:", Object.keys(j).join(","))'
+          head -5 skill-sheet.md
+          ls -la work-report-1.xlsx && unzip -l work-report-1.xlsx | head
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: verify-evidence
+          path: ${{ env.EVIDENCE }}
+          retention-days: 3
