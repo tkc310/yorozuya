@@ -18,9 +18,9 @@ React コンポーネントのファイル名とディレクトリ構造。コ�
 
 #### ❌ 避けるべき例
 
-- `src/components/features/skill-sheet/`（ケバブケース）
-- `src/components/layouts/app-layout/`（ケバブケース）
-- `src/components/ui/button/`（小文字）
+- `features/skill-sheet/`（ケバブケース）
+- `layouts/app-layout/`（ケバブケース）
+- `ui/button/`（小文字）
 
 ### 例外: ルーティング
 
