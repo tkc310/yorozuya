@@ -38,6 +38,7 @@
 | 機能を足す・大きく変える               | `docs/specs/`（先に指示書を書く）                              |
 | 過去に直したこと・残っている改善を知る | `docs/improvement/log.md`・`docs/improvement/backlog.md`       |
 | LP と Storybook を更新・公開する       | `docs/site.md` → `.claude/skills/publish-site/SKILL.md`        |
+| 変更が画面で動くか確かめる             | `.claude/skills/verify-yorozuya/SKILL.md`                      |
 | エージェントとの進め方を知る           | `docs/ai-agents.md`                                            |
 | 開発の手順を知る                       | `CONTRIBUTING.md`                                              |
 
