@@ -7,6 +7,7 @@ import type {
   SheetInput,
 } from "@/src/shared/features/skill-sheet/sheet.schema";
 import { QUERY_KEY, callServerFunction } from "@/src/lib/request";
+import { saveFile } from "@/src/lib/save-file";
 
 type CareerWrite = Omit<Career, "id">;
 
@@ -16,13 +17,7 @@ const SCOPE = { id: "skill-sheet" };
 
 function downloadPdf(base64: string, fileName: string) {
   const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
-  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  // すぐに消すと、ブラウザがダウンロードを始める前に URL が無くなり、ファイル名が付かないことがある。
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saveFile(new Blob([bytes], { type: "application/pdf" }), fileName);
 }
 
 // プロフィールの保存に送る値。保有技術と職務経歴はそれぞれのコマンドで保存する。

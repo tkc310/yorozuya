@@ -107,6 +107,12 @@ function scan(file) {
     }
   }
 
+  // ファイルの保存は src/lib/save-file.ts の saveFile だけが行う。書き出しごとに写した処理のうち 1 つだけ、
+  // URL をすぐ捨ててファイル名が落ちる不具合を直さないまま残っていたため。
+  if (filePath !== "src/lib/save-file.ts" && /\bURL\.createObjectURL\b/.test(source)) {
+    fail(filePath, "ファイルの保存は src/lib/save-file.ts の saveFile を使ってください");
+  }
+
   // insert, update, delete の呼び出しチェック
   const writes = /\.(insert|update|delete)\s*\(/.test(source);
   const usesDrizzle = specs.some(
