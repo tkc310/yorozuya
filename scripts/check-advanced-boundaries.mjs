@@ -230,6 +230,84 @@ for (const line of readFileSync(path.join(root, "lefthook.yml"), "utf8").split("
   }
 }
 
+// 文書が指すファイルは、あるものにする。ファイルを移したあとに AGENTS.md・スキル・CONTRIBUTING.md が
+// 古い場所を指したまま残り、エージェントが無いファイルを探すことが繰り返し起きたため。
+// 記録と指示書（docs/improvement・docs/decisions・docs/specs）は、書いた時点の場所のままでよい。
+{
+  const records = ["docs/improvement/", "docs/decisions/", "docs/specs/"];
+  const roots = new Set([
+    ".claude",
+    ".cursor",
+    ".github",
+    ".storybook",
+    "docs",
+    "fixtures",
+    "oxlint-plugins",
+    "rules",
+    "scripts",
+    "site",
+    "src",
+    "tests",
+  ]);
+  // macOS では大文字と小文字を区別せずに見つかるため、名前を 1 段ずつ照らし合わせる。
+  const matches = (full) => {
+    const parts = path.relative(root, full).split(path.sep).filter(Boolean);
+    if (parts[0] === "..") {
+      return false;
+    }
+    let directory = root;
+    for (const part of parts) {
+      if (!statSync(directory).isDirectory() || !readdirSync(directory).includes(part)) {
+        return false;
+      }
+      directory = path.join(directory, part);
+    }
+    return true;
+  };
+  // import の書き方（拡張子なし）で書いたものも、あるものとして扱う。
+  const exists = (full) => ["", ".ts", ".tsx", ".js", ".mjs"].some((ext) => matches(full + ext));
+  const documents = [];
+  const collect = (directory) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const full = path.join(directory, entry.name);
+      if (skipped.has(entry.name) || entry.isSymbolicLink()) {
+        continue;
+      }
+      if (entry.isDirectory()) {
+        collect(full);
+      } else if (/\.mdc?$/.test(entry.name) && !records.some((dir) => rel(full).startsWith(dir))) {
+        documents.push(full);
+      }
+    }
+  };
+  collect(root);
+  for (const document of documents) {
+    const source = readFileSync(document, "utf8").replace(/```[\s\S]*?```/g, "");
+    const missing = new Set();
+    for (const [, target] of source.matchAll(/\]\(([^)\s]+)\)/g)) {
+      const file = decodeURIComponent(target.split("#")[0]);
+      if (file && !/^[a-z]+:/i.test(target)) {
+        if (!exists(path.resolve(path.dirname(document), file))) {
+          missing.add(target);
+        }
+      }
+    }
+    for (const [, code] of source.matchAll(/`([^`\s]+)`/g)) {
+      const file = code.replace(/[:#].*$/, "");
+      if (roots.has(file.split("/")[0]) && file.includes("/") && !/[<>*{}…]/.test(file)) {
+        if (!exists(path.join(root, file))) {
+          missing.add(code);
+        }
+      }
+    }
+    for (const target of missing) {
+      failures.push(
+        `${rel(document)}: ${target} がありません。今の場所に書き直すか、文から外してください`,
+      );
+    }
+  }
+}
+
 if (failures.length > 0) {
   console.error("Advanced boundary checks failed:\n");
   for (const failure of failures) {

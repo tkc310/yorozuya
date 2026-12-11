@@ -166,7 +166,6 @@ GitHub Actions で次のワークフローが動きます。
 | [CI](./.github/workflows/ci.yml)                         | Pull Request、`main` への push | typecheck・lint・fmt・test、e2e、macOS アプリのビルド                     |
 | [Release](./.github/workflows/release.yml)               | `v*.*.*` タグの push           | Apple Silicon / Intel 向けのアプリを作り、GitHub Release に載せる         |
 | [Branch cleanup](./.github/workflows/branch-cleanup.yml) | 毎週月曜・手動                 | マージ済みのブランチを消す（`make branch-prune ARGS=--apply` と同じ条件） |
-| [Dependabot](./.github/dependabot.yml)                   | 毎週                           | 依存と GitHub Actions の更新 Pull Request                                 |
 
 ツールのバージョンは [`.github/actions/setup`](./.github/actions/setup/action.yml) が `.tool-versions` から入れます。
 
