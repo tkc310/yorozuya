@@ -4,6 +4,7 @@ import { css } from "styled-system/css";
 import type { WorkReportMonth } from "@/src/shared/features/work-report/report.schema";
 import { buildMonth, summarize, todayIso } from "@/src/shared/features/work-report/report.service";
 import { QUERY_KEY, callServerFunction } from "@/src/lib/request";
+import { saveFile } from "@/src/lib/save-file";
 import { Button } from "@/src/components/ui/Button/index";
 import { Spinner } from "@/src/components/ui/Spinner/index";
 import { DayTable } from "./DayTable/index";
@@ -90,19 +91,9 @@ const status = css({
   py: "8",
 });
 
-// リンクを文書に置いてから押し、ダウンロードが始まってから URL を捨てる（すぐ捨てるとファイル名が落ちる）。
-function saveFile(bytes: Uint8Array, name: string) {
-  const blob = new Blob([bytes as BlobPart], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+function saveXlsx(bytes: Uint8Array, name: string) {
+  const type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  saveFile(new Blob([bytes as BlobPart], { type }), name);
 }
 
 async function readYear(year: number): Promise<WorkReportMonth[]> {
@@ -140,7 +131,7 @@ export function WorkReport({ breadcrumb, today }: { breadcrumb?: ReactNode; toda
     try {
       const months = await readYear(shown.year);
       const sheets = months.map((month, index) => monthSheet(shown.year, index + 1, month));
-      saveFile(buildXlsx(sheets), exportFileName(shown.year, null));
+      saveXlsx(buildXlsx(sheets), exportFileName(shown.year, null));
     } catch (error) {
       commands.setMessage(error instanceof Error ? error.message : "書き出せませんでした");
     }
@@ -174,7 +165,7 @@ export function WorkReport({ breadcrumb, today }: { breadcrumb?: ReactNode; toda
             disabled={!ready}
             onClick={() =>
               data &&
-              saveFile(
+              saveXlsx(
                 buildXlsx([monthSheet(shown.year, shown.month, data)]),
                 exportFileName(shown.year, shown.month),
               )

@@ -7,6 +7,7 @@ import {
   present,
   toSheetFile,
 } from "@/src/shared/features/skill-sheet/skill.service";
+import { saveFile } from "@/src/lib/save-file";
 import { Button } from "@/src/components/ui/Button/index";
 import { Dialog } from "@/src/components/ui/Dialog/index";
 import { printTitle } from "../values";
@@ -41,19 +42,10 @@ function fileName(now: Date): string {
   return `skill-sheet-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
 }
 
-function saveFile(content: string, type: string, name: string) {
-  const blob = new Blob([content], { type });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 function download(sheet: SheetInput) {
   const now = new Date();
-  saveFile(JSON.stringify(toSheetFile(sheet, now), null, 2), "application/json", fileName(now));
+  const json = JSON.stringify(toSheetFile(sheet, now), null, 2);
+  saveFile(new Blob([json], { type: "application/json" }), fileName(now));
 }
 
 // プレビューと同じ基準日で Markdown にする。氏名が無いなどで作れなければ理由を返す。
@@ -172,8 +164,7 @@ export function SheetActions({
         onDownload={() => {
           if (markdown?.markdown) {
             saveFile(
-              markdown.markdown,
-              "text/markdown",
+              new Blob([markdown.markdown], { type: "text/markdown" }),
               `${printTitle(displayNameOf(sheet), today)}.md`,
             );
           }
