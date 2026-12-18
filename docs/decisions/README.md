@@ -14,10 +14,11 @@
 | [0007](./0007-makefile.md)                    | コマンドの入口を Makefile にまとめる                                       | 採用           |
 | [0008](./0008-improvement-loop.md)            | AI 駆動開発の改善ループ（バックログ・ログ・ADR・改善スキル）を置く         | 採用           |
 | [0009](./0009-release-commands.md)            | リリースを 2 つのコマンド（版を上げる PR・タグ付け）で行う                 | 採用           |
-| [0010](./0010-node-26.md)                     | 開発に使う Node.js を 26.13.0（LTS Lithium）に揃える                       | 採用           |
+| [0010](./0010-node-26.md)                     | 開発に使う Node.js を 26.13.0（LTS Lithium）に揃える                       | 廃止（→ 0014） |
 | [0011](./0011-server-pdf.md)                  | PDF は手元のサーバが Chrome で作る（ブラウザの印刷は残す）                 | 採用           |
 | [0012](./0012-holidays-from-cao-csv.md)       | 祝日は内閣府の CSV をリポジトリに置き、GitHub Pages の JSON から取り込む   | 廃止（→ 0013） |
 | [0013](./0013-holidays-from-jp-holidays.md)   | 祝日データの取得と配信は tkc310/jp-holidays に分ける                       | 採用           |
+| [0014](./0014-node-26-15-1-bun-1-4-5.md)      | Node.js を 26.15.1、Bun を 1.4.5 に上げる（JSON.parse の脆弱性）           | 採用           |
 
 ## テンプレート
 
